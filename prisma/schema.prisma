@@ -1,0 +1,45 @@
+// This tells Prisma to generate a client we can use in our code
+generator client {
+  provider = "prisma-client-js"
+}
+
+// This tells Prisma we're using a PostgreSQL database
+// (the actual connection is defined in prisma.config.ts)
+datasource db {
+  provider = "postgresql"
+}
+
+// This defines a "User" table in our database
+model User {
+  // Unique ID for each user (auto-increments)
+  id    Int    @id @default(autoincrement())
+
+  // Basic user info
+  name  String
+  email String @unique // must be unique
+
+  // One user can have many posts
+  posts Post[]
+}
+
+// This defines a "Post" table in our database
+model Post {
+  // Unique ID for each post (auto-increments)
+  id        Int      @id @default(autoincrement())
+
+  // Post content
+  title     String
+  content   String?  // optional (can be null)
+
+  // Whether the post is published
+  published Boolean  @default(false)
+
+  // Automatically set when the post is created
+  createdAt DateTime @default(now())
+
+  // This links each post to a specific user
+  userId Int
+
+  // This defines the relationship to the User table
+  user   User @relation(fields: [userId], references: [id])
+}
